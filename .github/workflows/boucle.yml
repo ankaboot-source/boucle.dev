@@ -91,6 +91,12 @@ on:
       BOUCLE_E2E_COMMAND:
         description: "Command-mode e2e verify command (replaces URL-probing agent)"
         required: false
+      BOUCLE_GATE_COMMAND:
+        description: "Deterministic gate command run before the reviewer (exit 0 = pass)"
+        required: false
+      BOUCLE_GATE_COMMAND_TIMEOUT:
+        description: "Max seconds for the gate command (default 900)"
+        required: false
       BOUCLE_E2E_COMMAND_TIMEOUT:
         description: "Max seconds for the e2e command (default 3600)"
         required: false
@@ -189,6 +195,15 @@ env:
   # boucle: label is left alone until a human adds boucle:triage or assigns
   # the bot. "auto" = legacy, every new issue is taken into the loop.
   BOUCLE_ENTRY_MODE: ${{ vars.BOUCLE_ENTRY_MODE || 'label' }}
+  # New-member onboarding (#339) — this block is the only path repo Variables
+  # reach the shell, so a missing line silently disables the feature on
+  # GitHub. The doctor polls the member list (no member webhook exists); the
+  # welcome issue is unlabelled and assigned to the newcomer.
+  BOUCLE_ONBOARD_ENABLED: ${{ vars.BOUCLE_ONBOARD_ENABLED || 'false' }}
+  BOUCLE_ONBOARD_LANG: ${{ vars.BOUCLE_ONBOARD_LANG || 'en' }}
+  BOUCLE_ONBOARD_DOC: ${{ vars.BOUCLE_ONBOARD_DOC || 'README.md' }}
+  BOUCLE_ONBOARD_EXCERPT_LINES: ${{ vars.BOUCLE_ONBOARD_EXCERPT_LINES || '40' }}
+  BOUCLE_ONBOARD_USERS: ${{ vars.BOUCLE_ONBOARD_USERS || '' }}
   # Opportunistic doctor sweep at the end of dispatch — recovery rides
   # the webhooks that arrive instead of a schedule that delivers 6.5% of
   # its firings here. "auto" (default) = on for GitHub. See
@@ -201,6 +216,8 @@ env:
   BOUCLE_DEPLOY_MODE: ${{ vars.BOUCLE_DEPLOY_MODE || 'self' }}
   BOUCLE_REVIEW_MODE: ${{ vars.BOUCLE_REVIEW_MODE || 'preview' }}
   BOUCLE_E2E_COMMAND: ${{ vars.BOUCLE_E2E_COMMAND || '' }}
+  BOUCLE_GATE_COMMAND: ${{ vars.BOUCLE_GATE_COMMAND || '' }}
+  BOUCLE_GATE_COMMAND_TIMEOUT: ${{ vars.BOUCLE_GATE_COMMAND_TIMEOUT || '900' }}
   BOUCLE_E2E_COMMAND_TIMEOUT: ${{ vars.BOUCLE_E2E_COMMAND_TIMEOUT || '3600' }}
   BOUCLE_E2E_COMMAND_EVIDENCE_PARSER: ${{ vars.BOUCLE_E2E_COMMAND_EVIDENCE_PARSER || '' }}
   BOUCLE_EXTERNAL_DEPLOY_WAIT: ${{ vars.BOUCLE_EXTERNAL_DEPLOY_WAIT || '600' }}
@@ -474,7 +491,6 @@ jobs:
               git push 2>/dev/null || echo "[boucle] WARN: orphan recovery push failed, will retry next pipeline" >&2
             fi
           fi
-          bash "$PWD/.boucle/bin/update" || echo "[boucle] WARN: self-update failed, continuing with current version" >&2
       - name: Dispatch
         id: dispatch
         run: |
@@ -507,9 +523,10 @@ jobs:
     runs-on: ${{ vars.BOUCLE_RUNS_ON || 'ubuntu-latest' }}
     continue-on-error: true  # boucle manages its own retries — exit 1 is normal (dispatch ABORT, reviewer re-trigger, etc.)
     # The doctor re-triggers triage via workflow_dispatch with an empty
-    # BOUCLE_ROLE (chain_to_role "$IID" ""). On GitLab, triage runs on
-    # `trigger` with empty BOUCLE_ROLE; on GitHub, dispatch doesn't run on
-    # workflow_dispatch, so `needs: dispatch` would skip triage. `always()`
+    # BOUCLE_ROLE (chain_to_role "$IID" ""). On GitLab the same call targets
+    # the triage role, which runs on `trigger` (#371); on GitHub, dispatch
+    # doesn't run on workflow_dispatch, so `needs: dispatch` would skip
+    # triage. `always()`
     # lets triage evaluate its `if` even when dispatch was skipped, and the
     # workflow_dispatch branch lets the doctor's re-trigger reach triage
     # (GitHub parity with GitLab's `$CI_PIPELINE_SOURCE == "trigger"` rule).
@@ -592,7 +609,7 @@ jobs:
       # from the log before every exit path, so this is safe to upload.
       - name: Upload agent transcript
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: boucle-agent-log-triage-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -735,7 +752,7 @@ jobs:
           $BOUCLE_HOME/bin/boucle-ci worker
       - name: Upload agent transcript
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: boucle-agent-log-worker-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -852,7 +869,7 @@ jobs:
           $BOUCLE_HOME/bin/boucle-ci reviewer
       - name: Upload agent transcript
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: boucle-agent-log-reviewer-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -951,6 +968,19 @@ jobs:
           export BOUCLE_PROJECT_ID="${{ github.repository }}"
           [ -d .boucle ] && export BOUCLE_HOME="$PWD/.boucle"
           $BOUCLE_HOME/bin/boucle-ci merger
+      # A terminal transition can happen here (merge → done/human) and writes
+      # the metrics liveness event into health.jsonl. Upload it, or a failed
+      # publish leaves no trace once the runner is gone.
+      - name: Upload metrics health
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: boucle-metrics-health-merger-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            .boucle-state/**/health.jsonl
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
 
   # ── automerge: merge bot chore PRs (serial) ─────────────────────────────
   automerge:
@@ -1334,7 +1364,7 @@ jobs:
           $BOUCLE_HOME/bin/boucle-ci e2e
       - name: Upload agent transcript
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: boucle-agent-log-e2e-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -1517,6 +1547,18 @@ jobs:
           export BOUCLE_PROJECT_ID="${{ github.repository }}"
           [ -d .boucle ] && export BOUCLE_HOME="$PWD/.boucle"
           $BOUCLE_HOME/bin/boucle-ci doctor
+      # Doctor sweeps are the most common terminal transition. Their health log
+      # carries the metrics_publish event, which must outlive the runner.
+      - name: Upload metrics health
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: boucle-metrics-health-doctor-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            .boucle-state/**/health.jsonl
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
 
   # ── retro: doctor-chained self-improvement sweep (#139) ───────────────────────
   # Chained by the doctor via chain_to_role (workflow_dispatch with
@@ -1601,7 +1643,7 @@ jobs:
           $BOUCLE_HOME/bin/boucle-ci retro
       - name: Upload agent transcript
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: boucle-agent-log-retro-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
