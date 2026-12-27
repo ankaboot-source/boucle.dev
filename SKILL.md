@@ -1,4 +1,4 @@
-<!-- boucle:propagated v=1 engine=c85c2be506afbd854b52ac586174322454eaf8bd sha256=8750a76dada8b0cdb611d09ca5f0ec61b9a5eb639c4b7e98b56457dc4bc54ff7 — ENGINE-OWNED: projected from .boucle/SKILL.md; edit upstream in ankaboot-source/boucle, bin/update overwrites local edits (a diverged copy is backed up first) -->
+<!-- boucle:propagated v=1 engine=224c2ebae074b00d3b2f19b0fdb0f0ae7bf68410 sha256=1115ad787643e7a30401de58875610fd953d36a7672ec7a002e7b34a112b4dcb — ENGINE-OWNED: projected from .boucle/SKILL.md; edit upstream in ankaboot-source/boucle, bin/update overwrites local edits (a diverged copy is backed up first) -->
 ---
 name: boucle
 description: |
@@ -791,7 +791,7 @@ Use the local alternatives:
 | `bin/fetch-issue-attachments` | Download issue uploads | `glab api projects/:id/issues/<iid>/notes` then `glab api .../uploads/:secret/:filename` (or `gh api ...`) |
 | `bin/fetch-mr-attachments` | Download MR uploads | `glab api projects/:id/merge_requests/<iid>/notes` + download |
 | `bin/build-evidence-pack` | Extract charter docs + diff brief | The agent CLI reads `AGENTS.md`, `CONTEXT.md`, `LOOP.md`, `SKILL.md` directly with `Read` |
-| `bin/render-preview` | Render preview HTML → PNG | The agent CLI uses the browser tool (opencode browser) or screenshot |
+| `bin/render-preview` | Render preview HTML → PNG | The agent CLI uses its own browser tool, or one Moli invocation: `moli fetch --lazy --resource --viewport 390x844 --wait done --dump screenshot_full <url> > shot.png` |
 | `bin/collapse-duplicate-notes` | Dedupe bot notes | Not needed in interactive mode (the human controls what they post) |
 
 ### Forge auth in local mode
