@@ -8,9 +8,9 @@
 
 ## 1. Identity
 
-**boucle.dev** is the public landing page for **boucle** — a zero-code
-autonomous product builder. From a ticket in your forge to a feature in
-production, without running agents on your own machine. The site is the
+**boucle.dev** is the public landing page for **boucle** — a zero-code AI
+product factory that lives in your forge. Most AI agents stop at a pull
+request; boucle merges it, deploys it and checks it live. The site is the
 public face of the product: it explains what boucle is, why it exists, and
 how to get started.
 
@@ -73,9 +73,9 @@ dogfood consumer of the engine.
 - **Lives in your forge** — dedicated section between "How boucle works" and "Why
   boucle" featuring GitHub and GitLab logos and the promise "boucle
   lives in your forge. GitHub, GitLab. No external tool, no dashboard."
-- **Five promises** (Why boucle): Lives in your forge, Deterministic and
-  reliable, Works while you sleep, No UI No CLI, Self-healing self-learning
-  loop.
+- **Seven promises** (Why boucle): Lives in your forge, Your checks have the
+  last word, Works while you sleep, No UI No CLI, Learns without drifting,
+  Libre & open source, Ship 10x more with less.
 - **Seven steps** (How boucle works): issue → spec+preview → approve or amend → work → verdict → live → lessons learned.
 - **Quick start**: `curl -fsSL https://boucle.dev/install.sh | bash`.
 - **Attribution**: "Made in Africa by [ankaboot.io](https://ankaboot.io)".

@@ -1,11 +1,11 @@
 ---
-metaTitle: boucle — zero-code autonomous product builder
-metaDescription: Great ideas deserve to ship. From a ticket in your forge to a feature in production. Agentic AI serving humans, not vice versa. Boucle works so you can live. You decide at the key moments, nothing else.
+metaTitle: boucle — zero-code AI product factory in your forge
+metaDescription: "Great ideas deserve to ship. Most AI agents stop at a pull request. boucle merges it, deploys it, and checks it live — in the forge you already use. Boucle works so you can live: you decide at the key moments, nothing else."
 skipLink: Skip to content
 sectionAriaLabel: boucle — introduction
 wordmark: boucle
 headline: Great ideas deserve to ship.
-subheadline: From a ticket in your forge to a feature in production. Agentic AI serving humans, not vice versa. Boucle works so you can live. You decide at the key moments, nothing else. 👍👎
+subheadline: "Most AI agents stop at a pull request. boucle merges it, deploys it, and checks it live — in the forge you already use. Boucle works so you can live: you decide at the key moments, nothing else. 👍👎"
 logoAriaLabel: boucle logo
 ctaPrimaryLabel: Get started
 ctaPrimaryHref: '#quick-start'
