@@ -26,3 +26,4 @@
 {"schema":1,"timestamp":"2026-12-29T15:41:38Z","project":"ankaboot-source/boucle.dev","event":"heartbeat","source":"doctor-opportunistic"}
 {"schema":1,"timestamp":"2026-12-29T15:41:40Z","project":"ankaboot-source/boucle.dev","event":"heartbeat","source":"catchup"}
 {"schema":1,"timestamp":"2026-12-29T15:41:59Z","project":"ankaboot-source/boucle.dev","event":"heartbeat","source":"e2e"}
+{"schema":1,"timestamp":"2026-12-29T15:47:29Z","project":"ankaboot-source/boucle.dev","event":"heartbeat","source":"doctor-opportunistic"}
