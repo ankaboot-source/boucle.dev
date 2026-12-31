@@ -43,3 +43,4 @@
 {"schema":1,"timestamp":"2026-12-31T03:49:48Z","project":"ankaboot-source/boucle.dev","event":"heartbeat","source":"doctor"}
 {"schema":1,"timestamp":"2026-12-31T11:44:51Z","project":"ankaboot-source/boucle.dev","event":"heartbeat","source":"doctor"}
 {"schema":1,"timestamp":"2026-12-31T19:05:49Z","project":"ankaboot-source/boucle.dev","event":"heartbeat","source":"doctor"}
+{"schema":1,"timestamp":"2026-12-31T19:06:56Z","project":"ankaboot-source/boucle.dev","event":"heartbeat","source":"e2e"}
